@@ -507,7 +507,18 @@ a.command-primary:hover, a.command-primary:focus-visible { opacity: 0.8; }
 }
 
 /* Play view: the whole character as tappable dice chips, a roll bar, and a pop-up result */
-.site-shell:has(.play-page) .site-header { margin-bottom: 1.2rem; }
+/* On the character page the site menu shrinks to one quiet line, so the dice get the screen */
+.site-shell:has(.play-page) { padding-top: 0.7rem; }
+.site-shell:has(.play-page) .site-header {
+  flex-direction: row;
+  align-items: baseline;
+  gap: 1rem;
+  margin-bottom: 0.9rem;
+  border-bottom: 1px solid var(--hair);
+  padding-bottom: 0.5rem;
+  font-size: 0.8rem;
+}
+.site-shell:has(.play-page) .site-nav { flex-wrap: nowrap; gap: 0.9rem; font-size: 0.75rem; white-space: nowrap; }
 
 .play-page { width: min(100%, 40rem); margin: 0 auto; padding-bottom: 8rem; }
 
