@@ -1,10 +1,10 @@
 import traitSource from "../content/voidspire-traits-and-training.md?raw";
 import backgroundSource from "../content/voidspire-bonds-and-background.md?raw";
 
-/** The twelve Actions from the rules page (playtest proposal). */
+/** The twelve Actions from the rules page. */
 export const voidspireActions = [
-  "Haul", "Drift", "Creep", "Brawl", "Shoot", "Scan",
-  "Fly", "Wrench", "Patch", "Crunch", "Haggle", "Bark",
+  "Haul", "Scramble", "Brawl", "Creep", "Shoot", "Scan",
+  "Study", "Wrench", "Patch", "Operate", "Command", "Hustle",
 ] as const;
 
 const tableSections = {
