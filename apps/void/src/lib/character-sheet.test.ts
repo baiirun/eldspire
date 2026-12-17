@@ -75,9 +75,9 @@ describe("rolling from a sheet", async () => {
 
   it("reads bands and moves them with Luck", () => {
     expect([bandFor(2), bandFor(5), bandFor(9)]).toEqual(["fail", "cost", "clean"]);
-    expect(shiftBand("clean", 1)).toBe("legendary");
+    expect(shiftBand("clean", 1)).toBe("critical");
     expect(shiftBand("fail", -1)).toBe("fumble");
-    expect(shiftBand("legendary", 1)).toBe("legendary");
+    expect(shiftBand("critical", 1)).toBe("critical");
   });
 
   it("pays by stepping dice down, and Debts and Stress up", () => {

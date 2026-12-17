@@ -14,7 +14,7 @@ export type DieRef = { group: RatedKey | "stress"; index: number };
 
 export type RolledDie = DieRef & { name: string; die: Die; face: number };
 
-export const bands = ["fumble", "fail", "cost", "clean", "legendary"] as const;
+export const bands = ["fumble", "fail", "cost", "clean", "critical"] as const;
 export type Band = (typeof bands)[number];
 
 export const bandText: Record<Band, { title: string; text: string }> = {
@@ -22,7 +22,7 @@ export const bandText: Record<Band, { title: string; text: string }> = {
   fail: { title: "Fail", text: "You fail and the named risk happens." },
   cost: { title: "Succeed at a cost", text: "You succeed and choose: pay with one rolled die, or the named risk happens." },
   clean: { title: "Clean", text: "You succeed cleanly." },
-  legendary: { title: "Legendary", text: "You succeed and add a fact." },
+  critical: { title: "Critical", text: "You succeed and add a fact." },
 };
 
 export function refKey(ref: DieRef): string {
