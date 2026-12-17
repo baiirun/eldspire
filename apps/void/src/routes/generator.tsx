@@ -24,6 +24,7 @@ function CharacterGenerator() {
   const [locked, setLocked] = createSignal<ReadonlySet<CharacterField>>(new Set());
   const [copyLabel, setCopyLabel] = createSignal("Copy Markdown");
   const [name, setName] = createSignal("");
+  const [naming, setNaming] = createSignal(false);
   const navigate = useNavigate();
   let markdownDetails: HTMLDetailsElement | undefined;
   let markdownArea: HTMLTextAreaElement | undefined;
@@ -103,20 +104,28 @@ function CharacterGenerator() {
         <button class="command-primary" type="button" onClick={generate}>Generate Character</button>
         <button type="button" onClick={() => setLocked(new Set<CharacterField>())}>Unlock All</button>
         <button type="button" onClick={copyMarkdown} disabled={!character()}>{copyLabel()}</button>
+        <button type="button" onClick={() => setNaming(true)} disabled={!character()} aria-expanded={naming()}>
+          Save Character
+        </button>
       </div>
 
-      <form class="save-bar" onSubmit={save}>
-        <label for="character-name">Name</label>
-        <input
-          id="character-name"
-          type="text"
-          autocomplete="off"
-          placeholder="Name this character to keep them"
-          value={name()}
-          onInput={(event) => setName(event.currentTarget.value)}
-        />
-        <button type="submit" disabled={!character() || !name().trim()}>Save Character</button>
-      </form>
+      <Show when={naming()}>
+        <form class="save-bar" onSubmit={save}>
+          <label for="character-name">Name</label>
+          <input
+            id="character-name"
+            ref={(el) => queueMicrotask(() => el.focus())}
+            type="text"
+            autocomplete="off"
+            placeholder="Who is this?"
+            value={name()}
+            onInput={(event) => setName(event.currentTarget.value)}
+            onKeyDown={(event) => event.key === "Escape" && setNaming(false)}
+          />
+          <button type="submit" class="command-primary" disabled={!character() || !name().trim()}>Save</button>
+          <button type="button" onClick={() => setNaming(false)}>Cancel</button>
+        </form>
+      </Show>
 
       <Show when={character()} fallback={<p>Rolling…</p>}>
         {(c) => (

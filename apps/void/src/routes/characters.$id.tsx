@@ -80,9 +80,12 @@ function CharacterPage() {
   const isSelected = (ref: DieRef) => selected().some((r) => refKey(r) === refKey(ref));
 
   function toggle(ref: DieRef) {
-    setSelected((current) =>
-      isSelected(ref) ? current.filter((r) => refKey(r) !== refKey(ref)) : [...current, ref],
-    );
+    setSelected((current) => {
+      if (isSelected(ref)) return current.filter((r) => refKey(r) !== refKey(ref));
+      // A roll takes one Action: picking another Action swaps it in.
+      const rest = ref.group === "actions" ? current.filter((r) => r.group !== "actions") : current;
+      return [...rest, ref];
+    });
   }
 
   function rollSelected() {
