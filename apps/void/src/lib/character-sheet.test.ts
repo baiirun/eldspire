@@ -61,3 +61,32 @@ describe("saved characters", () => {
     expect(createLocalCollection("test", 1, () => storage).list()).toEqual([]);
   });
 });
+
+describe("rolling from a sheet", async () => {
+  const { bandFor, highest, payWith, rollDice, shiftBand } = await import("./rolling");
+  const sheet = () => sheetFromCharacter("Roller", generateCharacter(() => 0));
+
+  it("rolls the picked dice and reads the highest", () => {
+    const s = sheet();
+    const dice = rollDice(s, [{ group: "actions", index: 0 }, { group: "stress", index: 0 }], (n) => n - 1);
+    expect(dice.map((d) => d.face)).toEqual([Number(s.actions[0].die.slice(1)), 4]);
+    expect(highest(dice)).toBe(Number(s.actions[0].die.slice(1)));
+  });
+
+  it("reads bands and moves them with Luck", () => {
+    expect([bandFor(2), bandFor(5), bandFor(9)]).toEqual(["fail", "cost", "clean"]);
+    expect(shiftBand("clean", 1)).toBe("legendary");
+    expect(shiftBand("fail", -1)).toBe("fumble");
+    expect(shiftBand("legendary", 1)).toBe("legendary");
+  });
+
+  it("pays by stepping dice down, and Debts and Stress up", () => {
+    const s = { ...sheet(), actions: [{ name: "Haul", die: "d6" as const }] };
+    const action = payWith(s, { group: "actions", index: 0 });
+    expect(action.sheet.actions[0].die).toBe("lost");
+    expect(action.sheet.wounds).toBe(1);
+    expect(payWith(s, { group: "traits", index: 0 }).sheet.traits[0].die).toBe("d6");
+    expect(payWith(s, { group: "debts", index: 0 }).sheet.debts[0].die).toBe("d8");
+    expect(payWith(s, { group: "stress", index: 0 }).sheet.stress).toBe("d6");
+  });
+});
