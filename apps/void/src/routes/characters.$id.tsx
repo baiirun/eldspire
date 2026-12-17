@@ -1,6 +1,5 @@
 import { Link, createFileRoute, useNavigate } from "@tanstack/solid-router";
-import { For, Index, Show, createSignal, onMount } from "solid-js";
-import { Section } from "@/components/section";
+import { For, Index, Show, createSignal, onMount, type JSX } from "solid-js";
 import {
   canStepDown,
   canStepUp,
@@ -34,7 +33,7 @@ type RollState = {
   dice: RolledDie[];
   band: Band;
   luck?: { die: Die; face: number; after: SheetDie };
-  paid?: string;
+  paid?: { key: string; note: string };
 };
 
 export const Route = createFileRoute("/characters/$id")({
@@ -42,19 +41,29 @@ export const Route = createFileRoute("/characters/$id")({
   component: CharacterPage,
 });
 
+const trim = (name: string) => name.replace(/\.$/, "");
+
 function CharacterPage() {
   const params = Route.useParams();
   const navigate = useNavigate();
   const [sheet, setSheet] = createSignal<CharacterSheet | null>();
+  const [editing, setEditing] = createSignal(false);
   const [confirmingDelete, setConfirmingDelete] = createSignal(false);
   const [selected, setSelected] = createSignal<DieRef[]>([]);
   const [roll, setRoll] = createSignal<RollState>();
+  const [flashed, setFlashed] = createSignal<string>();
 
   onMount(() => setSheet(savedCharacters.get(params().id) ?? null));
 
   function update(change: (current: CharacterSheet) => CharacterSheet) {
     const current = sheet();
     if (current) setSheet(savedCharacters.save(change(current)));
+  }
+
+  function flash(key: string) {
+    setFlashed(undefined);
+    requestAnimationFrame(() => setFlashed(key));
+    window.setTimeout(() => setFlashed((k) => (k === key ? undefined : k)), 1600);
   }
 
   function stepEntry(key: RatedKey, index: number, direction: "up" | "down") {
@@ -82,13 +91,12 @@ function CharacterPage() {
     const dice = rollDice(current, selected());
     if (dice.length === 0) return;
     setRoll({ dice, band: bandFor(highest(dice)) });
-    setSelected([]);
   }
 
   function rollLuck() {
     const current = sheet();
     const state = roll();
-    if (!current || !state || state.luck || current.luck === "lost") return;
+    if (!current || !state || state.luck || state.paid || current.luck === "lost") return;
     const die = current.luck;
     const face = rollFace(die);
     const after = stepDown(die, ranges.luck);
@@ -102,7 +110,15 @@ function CharacterPage() {
     if (!current || !state || state.paid) return;
     const result = payWith(current, ref);
     update(() => result.sheet);
-    setRoll({ ...state, paid: result.note });
+    setRoll({ ...state, paid: { key: refKey(ref), note: result.note } });
+  }
+
+  function closeRoll() {
+    const state = roll();
+    setRoll(undefined);
+    setSelected([]);
+    if (state?.paid) flash(state.paid.key);
+    else if (state?.luck) flash("luck");
   }
 
   function rename(value: string) {
@@ -117,25 +133,30 @@ function CharacterPage() {
     void navigate({ to: "/characters" });
   }
 
-  const ratedSection = (title: string, key: RatedKey) => (
-    <Section title={title}>
+  const chips = (key: RatedKey, wide = false) => (
+    <div class="chip-grid" classList={{ wide, actions: key === "actions" }}>
       <Index each={sheet()![key]}>
-        {(entry, i) => (
-          <DieLine
-            name={entry().name}
-            die={entry().die}
-            range={ranges[key]}
-            onStep={(direction) => stepEntry(key, i, direction)}
-            selected={isSelected({ group: key, index: i })}
-            onToggle={() => toggle({ group: key, index: i })}
-          />
-        )}
+        {(entry, i) => {
+          const ref = { group: key, index: i };
+          return (
+            <DieChip
+              name={entry().name}
+              die={entry().die}
+              range={ranges[key]}
+              editing={editing()}
+              selected={isSelected(ref)}
+              flashing={flashed() === refKey(ref)}
+              onToggle={() => toggle(ref)}
+              onStep={(direction) => stepEntry(key, i, direction)}
+            />
+          );
+        }}
       </Index>
-    </Section>
+    </div>
   );
 
   return (
-    <div class="generator-page">
+    <div class="play-page" classList={{ editing: editing() }}>
       <Show when={sheet() !== undefined} fallback={<p>Loading…</p>}>
         <Show
           when={sheet()}
@@ -147,71 +168,65 @@ function CharacterPage() {
           }
         >
           {(c) => (
-            <article class="generated-character">
-              <header class="page-intro sheet-intro">
-                <p class="eyebrow"><Link to="/characters">Characters</Link></p>
-                <label class="sr-only" for="sheet-name">Name</label>
-                <input
-                  id="sheet-name"
-                  class="sheet-name"
-                  type="text"
-                  autocomplete="off"
-                  value={c().name}
-                  onChange={(event) => rename(event.currentTarget.value)}
-                />
+            <>
+              <header class="play-header">
+                <div>
+                  <Link class="play-back" to="/characters">Characters</Link>
+                  <Show when={editing()} fallback={<h1 class="play-name">{c().name}</h1>}>
+                    <label class="sr-only" for="sheet-name">Name</label>
+                    <input
+                      id="sheet-name"
+                      class="play-name"
+                      type="text"
+                      autocomplete="off"
+                      value={c().name}
+                      onChange={(event) => rename(event.currentTarget.value)}
+                    />
+                  </Show>
+                </div>
+                <button
+                  type="button"
+                  class="edit-toggle"
+                  aria-pressed={editing()}
+                  onClick={() => {
+                    setEditing(!editing());
+                    setSelected([]);
+                    setConfirmingDelete(false);
+                  }}
+                >
+                  {editing() ? "Done" : "Edit"}
+                </button>
               </header>
 
-              <p class="character-summary">
-                <For each={summaryParts(c())}>{(part) => (part.strong ? <strong>{part.text}</strong> : part.text)}</For>
-              </p>
-
-              <p class="sheet-hint">Tap the dice that fit to pick them, then roll.</p>
-
-              <Section title="Character">
-                <TextureLine label="Background" value={c().background} />
-              </Section>
-
-              <p class="group-title">What you have</p>
-              {ratedSection("Actions", "actions")}
-              {ratedSection("Traits", "traits")}
-              {ratedSection("Training", "training")}
-              {ratedSection("Bond", "bonds")}
-
-              <Section title="Luck">
-                <DieLine
-                  name="Luck"
-                  die={c().luck}
-                  lostLabel="out of luck"
-                  range={ranges.luck}
-                  onStep={(direction) =>
-                    update((s) => ({ ...s, luck: direction === "up" ? stepUp(s.luck, ranges.luck) : stepDown(s.luck, ranges.luck) }))
-                  }
-                />
-              </Section>
-
-              <p class="group-title">What has you</p>
-
-              <Section title="Stress">
-                <DieLine
+              <div class="status-row">
+                <DieChip
                   name="Stress"
                   die={c().stress}
                   range={ranges.stress}
+                  editing={editing()}
                   selected={isSelected({ group: "stress", index: 0 })}
+                  flashing={flashed() === "stress:0"}
                   onToggle={() => toggle({ group: "stress", index: 0 })}
                   onStep={(direction) =>
                     update((s) => ({
                       ...s,
-                      stress: (direction === "up" ? stepUp(s.stress, ranges.stress) : stepDown(s.stress, ranges.stress)) as CharacterSheet["stress"],
+                      stress: (direction === "up" ? stepUp(s.stress, ranges.stress) : stepDown(s.stress, ranges.stress)) as Die,
                     }))
                   }
                 />
-              </Section>
-
-              {ratedSection("Debt", "debts")}
-
-              <Section title="Wounds">
-                <div class="rated-line">
-                  <span>Wounds</span>
+                <DieChip
+                  name="Luck"
+                  die={c().luck}
+                  range={ranges.luck}
+                  lostLabel="out"
+                  editing={editing()}
+                  flashing={flashed() === "luck"}
+                  onStep={(direction) =>
+                    update((s) => ({ ...s, luck: direction === "up" ? stepUp(s.luck, ranges.luck) : stepDown(s.luck, ranges.luck) }))
+                  }
+                />
+                <div class="wounds-chip">
+                  <span class="chip-name">Wounds</span>
                   <span class="wound-boxes">
                     <For each={Array.from({ length: woundBoxes }, (_, i) => i)}>
                       {(i) => (
@@ -228,40 +243,77 @@ function CharacterPage() {
                     </For>
                   </span>
                 </div>
-              </Section>
+              </div>
 
-              <Section title="Texture">
-                <TextureLine label="Appearance" value={c().appearance} />
-                <TextureLine label="Vice" value={c().vice} />
-                <TextureLine label="Haven" value={c().haven} />
-                <TextureLine label="Keepsake" value={c().keepsake} />
-                <TextureLine label="Pocket Item" value={c().pocketItem} />
-              </Section>
+              <Group title="Actions">{chips("actions")}</Group>
+              <Group title="Traits">{chips("traits")}</Group>
+              <Group title="Training">{chips("training")}</Group>
+              <Group title="Bond">{chips("bonds", true)}</Group>
+              <Group title="Debt">{chips("debts", true)}</Group>
 
-              <Show when={selected().length > 0 || roll()}>
-                <RollTray
-                  count={selected().length}
-                  roll={roll()}
-                  luck={c().luck}
-                  onRoll={rollSelected}
-                  onClear={() => setSelected([])}
-                  onLuck={rollLuck}
-                  onPay={pay}
-                  onDone={() => setRoll(undefined)}
-                />
+              <details class="about">
+                <summary>About {c().name}</summary>
+                <p>
+                  <For each={summaryParts(c())}>{(part) => (part.strong ? <strong>{part.text}</strong> : part.text)}</For>
+                </p>
+                <dl>
+                  <dt>Appearance</dt><dd>{c().appearance}</dd>
+                  <dt>Vice</dt><dd>{c().vice}</dd>
+                  <dt>Haven</dt><dd>{c().haven}</dd>
+                  <dt>Keepsake</dt><dd>{c().keepsake}</dd>
+                  <dt>Pocket Item</dt><dd>{c().pocketItem}</dd>
+                </dl>
+              </details>
+
+              <Show when={editing()}>
+                <div class="sheet-footer">
+                  <Show
+                    when={confirmingDelete()}
+                    fallback={<button type="button" onClick={() => setConfirmingDelete(true)}>Delete Character</button>}
+                  >
+                    <span>Delete {c().name} from this device?</span>
+                    <button type="button" class="command-primary" onClick={remove}>Delete</button>
+                    <button type="button" onClick={() => setConfirmingDelete(false)}>Keep</button>
+                  </Show>
+                </div>
               </Show>
 
-              <div class="sheet-footer">
-                <Show
-                  when={confirmingDelete()}
-                  fallback={<button type="button" onClick={() => setConfirmingDelete(true)}>Delete Character</button>}
-                >
-                  <span>Delete {c().name} from this device?</span>
-                  <button type="button" class="command-primary" onClick={remove}>Delete</button>
-                  <button type="button" onClick={() => setConfirmingDelete(false)}>Keep</button>
-                </Show>
-              </div>
-            </article>
+              <Show when={!editing()}>
+                <div class="roll-bar">
+                  <Show
+                    when={selected().length > 0}
+                    fallback={<p class="roll-bar-hint">Tap the dice that fit, then roll.</p>}
+                  >
+                    <div class="roll-pool">
+                      <For each={selected()}>
+                        {(ref) => {
+                          const entry = () => (ref.group === "stress" ? { name: "Stress", die: c().stress } : c()[ref.group][ref.index]);
+                          return <span>{trim(entry().name)} <strong>{entry().die}</strong></span>;
+                        }}
+                      </For>
+                    </div>
+                    <div class="roll-bar-actions">
+                      <button type="button" onClick={() => setSelected([])}>Clear</button>
+                      <button type="button" class="roll-button" onClick={rollSelected}>
+                        Roll {selected().length}
+                      </button>
+                    </div>
+                  </Show>
+                </div>
+              </Show>
+
+              <Show when={roll()}>
+                {(r) => (
+                  <RollPanel
+                    roll={r()}
+                    luck={c().luck}
+                    onLuck={rollLuck}
+                    onPay={pay}
+                    onClose={closeRoll}
+                  />
+                )}
+              </Show>
+            </>
           )}
         </Show>
       </Show>
@@ -269,128 +321,121 @@ function CharacterPage() {
   );
 }
 
-function RollTray(props: {
-  count: number;
-  roll?: RollState;
-  luck: SheetDie;
-  onRoll: () => void;
-  onClear: () => void;
-  onLuck: () => void;
-  onPay: (ref: DieRef) => void;
-  onDone: () => void;
-}) {
+function Group(props: { title: string; children: JSX.Element }) {
   return (
-    <aside class="roll-tray" aria-live="polite">
-      <Show
-        when={props.roll}
-        fallback={
-          <div class="roll-actions">
-            <button type="button" class="command-primary" onClick={props.onRoll}>
-              Roll {props.count} {props.count === 1 ? "die" : "dice"}
-            </button>
-            <button type="button" onClick={props.onClear}>Clear</button>
-          </div>
-        }
-      >
-        {(r) => {
-          const top = () => highest(r().dice);
-          const canPay = () => r().band === "cost" && !r().paid;
-          return (
-            <>
-              <ul class="rolled-dice">
-                <For each={r().dice}>
-                  {(d) => (
-                    <li classList={{ top: d.face === top() }}>
-                      <span>{d.name.replace(/\.$/, "")}</span>
-                      <span class="rolled-face">{d.face}</span>
-                      <span class="rolled-die">{d.die}</span>
-                    </li>
-                  )}
-                </For>
-              </ul>
-              <p class="roll-band">
-                <strong>{bandText[r().band].title}.</strong> {bandText[r().band].text}
-              </p>
-              <Show when={r().luck}>
-                {(l) => (
-                  <p class="roll-note">
-                    Luck {l().die} rolled {l().face}: {l().face >= 4 ? "up" : "down"} one band.{" "}
-                    {l().after === "lost" ? "You're out of luck." : `Luck steps down to ${l().after}.`}
-                  </p>
-                )}
-              </Show>
-              <Show when={r().paid}>{(note) => <p class="roll-note">{note()}</p>}</Show>
-              <Show when={canPay()}>
-                <div class="roll-actions">
-                  <span class="roll-label">Pay with</span>
-                  <For each={r().dice}>
-                    {(d) => (
-                      <button type="button" onClick={() => props.onPay(d)}>
-                        {d.name.replace(/\.$/, "")} {d.die}
-                      </button>
-                    )}
-                  </For>
-                </div>
-              </Show>
-              <div class="roll-actions">
-                <Show when={!r().luck && !r().paid && props.luck !== "lost"}>
-                  <button type="button" onClick={props.onLuck}>Roll Luck {props.luck}</button>
-                </Show>
-                <button type="button" class="command-primary" onClick={props.onDone}>
-                  {canPay() ? "Leave It" : "Done"}
-                </button>
-              </div>
-            </>
-          );
-        }}
-      </Show>
-    </aside>
+    <section class="chip-group">
+      <h2>{props.title}</h2>
+      {props.children}
+    </section>
   );
 }
 
-function DieLine(props: {
+function DieChip(props: {
   name: string;
   die: SheetDie;
   range: DieRange;
-  lostLabel?: string;
-  onStep: (direction: "up" | "down") => void;
+  editing: boolean;
   selected?: boolean;
+  flashing?: boolean;
+  lostLabel?: string;
   onToggle?: () => void;
+  onStep: (direction: "up" | "down") => void;
 }) {
   const lost = () => props.die === "lost";
+  const dieLabel = () => (lost() ? (props.lostLabel ?? "lost") : props.die);
   return (
-    <div class="rated-line die-line" classList={{ lost: lost(), selected: props.selected }}>
-      <Show when={props.onToggle} fallback={<span class="die-name">{props.name}</span>}>
+    <Show
+      when={props.editing}
+      fallback={
         <button
           type="button"
-          class="die-name die-select"
-          aria-pressed={!!props.selected}
-          disabled={lost()}
+          class="chip"
+          classList={{ selected: props.selected, lost: lost(), flash: props.flashing, fixed: !props.onToggle }}
+          aria-pressed={props.onToggle ? !!props.selected : undefined}
+          disabled={!props.onToggle || lost()}
           onClick={() => props.onToggle?.()}
         >
-          {props.name}
+          <span class="chip-name">{trim(props.name)}</span>
+          <span class="chip-die">{dieLabel()}</span>
         </button>
-      </Show>
-      <span class="die-controls">
-        <button type="button" disabled={!canStepDown(props.die, props.range)} onClick={() => props.onStep("down")}>
-          −<span class="sr-only"> Step {props.name} down</span>
-        </button>
-        <strong>{lost() ? (props.lostLabel ?? "lost") : props.die}</strong>
-        <button type="button" disabled={!canStepUp(props.die)} onClick={() => props.onStep("up")}>
-          +<span class="sr-only"> Step {props.name} up</span>
-        </button>
-      </span>
-    </div>
+      }
+    >
+      <div class="chip editing" classList={{ lost: lost() }}>
+        <span class="chip-name">{trim(props.name)}</span>
+        <span class="chip-stepper">
+          <button type="button" disabled={!canStepDown(props.die, props.range)} onClick={() => props.onStep("down")}>
+            −<span class="sr-only"> Step {props.name} down</span>
+          </button>
+          <span class="chip-die">{dieLabel()}</span>
+          <button type="button" disabled={!canStepUp(props.die)} onClick={() => props.onStep("up")}>
+            +<span class="sr-only"> Step {props.name} up</span>
+          </button>
+        </span>
+      </div>
+    </Show>
   );
 }
 
-function TextureLine(props: { label: string; value: string }) {
+function RollPanel(props: {
+  roll: RollState;
+  luck: SheetDie;
+  onLuck: () => void;
+  onPay: (ref: DieRef) => void;
+  onClose: () => void;
+}) {
+  const top = () => highest(props.roll.dice);
+  const canPay = () => props.roll.band === "cost" && !props.roll.paid;
+  const canLuck = () => !props.roll.luck && !props.roll.paid && props.luck !== "lost";
   return (
-    <div class="texture-line">
-      <div>
-        <span class="texture-label">{props.label}</span>
-        <span>{props.value}</span>
-      </div>
+    <div class="roll-overlay" onClick={(event) => event.target === event.currentTarget && props.onClose()}>
+      <section class="roll-panel" role="dialog" aria-modal="true" aria-labelledby="roll-band" aria-live="polite">
+        <ul class="rolled-dice">
+          <For each={props.roll.dice}>
+            {(d) => (
+              <li classList={{ top: d.face === top() }}>
+                <span class="rolled-face">{d.face}</span>
+                <span class="rolled-name">{trim(d.name)}</span>
+                <span class="rolled-die">{d.die}</span>
+              </li>
+            )}
+          </For>
+        </ul>
+
+        <h2 id="roll-band" class="roll-band">{bandText[props.roll.band].title}</h2>
+        <p class="roll-text">{bandText[props.roll.band].text}</p>
+
+        <Show when={props.roll.luck}>
+          {(l) => (
+            <p class="roll-note">
+              Luck {l().die} rolled {l().face}: {l().face >= 4 ? "up" : "down"} one band.{" "}
+              {l().after === "lost" ? "You're out of luck." : `Luck steps down to ${l().after}.`}
+            </p>
+          )}
+        </Show>
+        <Show when={props.roll.paid}>{(p) => <p class="roll-note">{p().note}</p>}</Show>
+
+        <Show when={canPay()}>
+          <p class="roll-label">Pay with</p>
+          <div class="pay-options">
+            <For each={props.roll.dice}>
+              {(d) => (
+                <button type="button" onClick={() => props.onPay(d)}>
+                  {trim(d.name)} <strong>{d.die}</strong>
+                </button>
+              )}
+            </For>
+          </div>
+        </Show>
+
+        <div class="roll-panel-actions">
+          <Show when={canLuck()}>
+            <button type="button" onClick={props.onLuck}>Luck {props.luck}</button>
+          </Show>
+          <button type="button" class="command-primary" onClick={props.onClose}>
+            {canPay() ? "Leave It" : "Done"}
+          </button>
+        </div>
+      </section>
     </div>
   );
 }
