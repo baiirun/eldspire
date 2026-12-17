@@ -4,6 +4,7 @@
             <a href="#characters">Create a Character</a>
             <a href="#rolling">Resolve Action</a>
             <a href="#paying">Paying</a>
+            <a href="#health">Health</a>
             <a href="#luck">Luck</a>
             <a href="#stress">Stress &amp; Panic</a>
             <a href="#debts">Debts</a>
@@ -17,16 +18,22 @@
             <section class="rules-section" id="characters">
               <h2>Create a Character</h2>
               <p>Almost everything on the sheet is a <strong>step die</strong>: a d6, d8, d10, or d12. A bigger die is better. When a die <strong>steps down</strong>, it becomes the next size smaller, so a d10 becomes a d8. When it <strong>steps up</strong>, it becomes the next size bigger.</p>
-              <p>The sheet holds:</p>
+              <p>The sheet holds two kinds of dice.</p>
+              <p><strong>What you have</strong> steps down when you use it:</p>
               <ul>
                 <li><strong>Actions:</strong> twelve step dice for how you act.</li>
                 <li><strong>Traits:</strong> who you are.</li>
                 <li><strong>Training:</strong> what you know.</li>
-                <li><strong>Bonds, gear, and Debts:</strong> step dice from d6 to d12.</li>
+                <li><strong>Bonds</strong> and <strong>gear</strong>.</li>
                 <li><strong>A Luck die,</strong> rolled at the start.</li>
-                <li><strong>A Stress die,</strong> which starts at d4.</li>
               </ul>
-              <p class="rules-note"><strong>Playtest:</strong> the Actions, Training, and the shared ship loan are proposals being tested in play.</p>
+              <p><strong>What has you</strong> steps up:</p>
+              <ul>
+                <li><strong>A Stress die,</strong> which starts at d4.</li>
+                <li><strong>Debts.</strong></li>
+              </ul>
+              <p>The sheet also has three <a href="#health">Health</a> boxes. They aren't a die and are never rolled.</p>
+              <p class="rules-note"><strong>Playtest:</strong> the Actions, Training, Health, and the shared ship loan are proposals being tested in play.</p>
 
               <h3>Actions</h3>
               <p>Actions are how you act. Every character has all twelve:</p>
@@ -83,7 +90,7 @@
               <p>After a roll, you can push. First, the cost of a fumble is stated. Then add your Stress die if it isn't already in, and reroll everything. Your Stress steps up. If you fail again, the fumble happens.</p>
 
               <h3>Burn</h3>
-              <p>Instead of rolling, you can burn a Trait or a Bond for a legendary result.</p>
+              <p>Instead of rolling, you can burn a Trait or a Bond for a legendary result. You burn instead of rolling, never after you see a roll, and only Traits and Bonds can be burned.</p>
               <ul>
                 <li><strong>A burned Trait</strong> is crossed out for good. Leave it readable, so the sheet still shows who you were.</li>
                 <li><strong>A burned Bond</strong> becomes a Debt or an enemy.</li>
@@ -97,7 +104,7 @@
               <table class="rules-table">
                 <thead><tr><th>Die</th><th>Steps down</th><th>Paid at d6</th></tr></thead>
                 <tbody>
-                  <tr><td><strong>Action</strong></td><td>You're hurt. Rest restores it.</td><td>—</td></tr>
+                  <tr><td><strong>Action</strong></td><td>You're hurt. Rest restores it.</td><td>Mark a <a href="#health">Health</a> box.</td></tr>
                   <tr><td><strong>Trait or Training</strong></td><td>It cracks. Downtime restores it.</td><td>It's crossed out.</td></tr>
                   <tr><td><strong>Bond</strong></td><td>They suffer. A make-it-right scene restores it.</td><td>The Bond breaks.</td></tr>
                   <tr><td><strong>Gear</strong></td><td>It breaks. Money or a Debt fixes it.</td><td>It's lost.</td></tr>
@@ -110,6 +117,22 @@
                   <tr><td><strong>Debt</strong></td><td>You owe more.</td><td>They own you.</td></tr>
                 </tbody>
               </table>
+            </section>
+
+            <section class="rules-section" id="health">
+              <h2>Health</h2>
+              <p>You have three Health boxes. Health isn't a die and is never rolled.</p>
+              <p>Wounds come only through the normal roll, when the named risk is a wound:</p>
+              <ul>
+                <li><strong>On 1–3,</strong> you take the wound.</li>
+                <li><strong>On 4–6,</strong> you choose: pay with a rolled die, or take the wound.</li>
+              </ul>
+              <p>Each wound marks one box. There are no damage numbers. Paying with an Action that's already a d6 also marks a box.</p>
+              <p>When every box is marked, you go down and you're dying.</p>
+              <h3>Armor</h3>
+              <p>Armor or a vac suit is gear. Roll it when you're about to be hit. On a 4–6, you can pay with it instead of taking the wound. Paid at d6, it's lost.</p>
+              <h3>Recovery</h3>
+              <p>Rest, or a medbay or doc, which costs money or a Debt, clears wounds.</p>
             </section>
 
             <section class="rules-section" id="luck">
