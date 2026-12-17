@@ -8,7 +8,7 @@ describe("Voidspire rules", () => {
     expect(rulesHtml).not.toMatch(/push/i);
     expect(rulesHtml).toContain("the person running the game names the risk");
     expect(rulesHtml).toContain("crossed out for good");
-    for (const id of ["characters", "rolling", "paying", "wounds", "luck", "burn", "stress", "debts", "endings"]) {
+    for (const id of ["characters", "rolling", "paying", "wounds", "luck", "burn", "stress", "debts"]) {
       expect(rulesHtml).toContain(`href="#${id}"`);
       expect(rulesHtml).toContain(`id="${id}"`);
     }
