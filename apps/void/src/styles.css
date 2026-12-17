@@ -1,0 +1,256 @@
+/* Same rules page as eldspire.com/rules: ink on paper, ruled sections, a quiet contents column. */
+:root {
+  color-scheme: light;
+  --ink: #111;
+  --muted: rgba(17, 17, 17, 0.58);
+  --rule: rgba(17, 17, 17, 0.36);
+  --hair: rgba(17, 17, 17, 0.28);
+  --soft: rgba(17, 17, 17, 0.76);
+  --paper: #fff;
+  --serif: "Alegreya", Georgia, "Times New Roman", serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --ink: #ece9e4;
+    --muted: rgba(236, 233, 228, 0.6);
+    --rule: rgba(236, 233, 228, 0.36);
+    --hair: rgba(236, 233, 228, 0.28);
+    --soft: rgba(236, 233, 228, 0.78);
+    --paper: #141414;
+  }
+}
+
+* { box-sizing: border-box; }
+
+html { min-width: 320px; scroll-behavior: smooth; font-size: 18px; }
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--serif);
+  line-height: 1.46;
+  padding: 3rem 16px 4rem;
+  -webkit-font-smoothing: antialiased;
+}
+
+a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 0.16em; }
+a:hover, a:focus-visible { opacity: 0.62; }
+
+.site-main { width: min(100%, 58rem); margin: 0 auto; }
+
+.page-intro h1 { margin: 0 0 0.45rem; font-size: 2.4rem; }
+
+.rules-eyebrow {
+  margin: 0 0 0.35rem;
+  font-size: 0.76rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.rules-page h1 {
+  margin: 0 0 0.45rem;
+  font-size: clamp(2.7rem, 9vw, 4.4rem);
+  font-weight: 800;
+  letter-spacing: 0;
+  line-height: 0.95;
+}
+
+.rules-dek {
+  max-width: 46ch;
+  margin: 0 0 2.25rem;
+  font-size: 1.3rem;
+  font-style: italic;
+  line-height: 1.35;
+}
+
+/* Rules */
+.rules-page {
+  display: grid;
+  grid-template-columns: 9.5rem minmax(0, 68ch);
+  gap: 3.25rem;
+  align-items: start;
+  max-width: 58rem;
+  margin: 0 auto;
+  font-size: 1.14rem;
+}
+
+.rules-toc {
+  position: sticky;
+  top: 1.5rem;
+  padding-top: 0.25rem;
+  font-size: 0.82rem;
+  line-height: 1.25;
+  opacity: 0.42;
+  transition: opacity 160ms ease;
+}
+
+.rules-toc:hover,
+.rules-toc:focus-within {
+  opacity: 0.72;
+}
+
+.rules-toc-title {
+  margin: 0 0 0.7rem;
+  border-bottom: 1px solid var(--ink);
+  padding-bottom: 0.35rem;
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.rules-toc a {
+  display: block;
+  text-decoration: none;
+}
+
+.rules-toc a + a {
+  margin-top: 0.42rem;
+}
+
+.rules-body {
+  min-width: 0;
+}
+
+.rules-section {
+  scroll-margin-top: 1.5rem;
+}
+
+.rules-section + .rules-section {
+  margin-top: 2rem;
+  border-top: 2px solid var(--rule);
+  padding-top: 2rem;
+}
+
+.rules-page h2 {
+  margin: 0 0 0.8rem;
+  font-size: 0.92rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.rules-page h3 {
+  margin: 1.35rem 0 0.45rem;
+  font-size: 1rem;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.rules-page h4 {
+  margin: 1.1rem 0 0.35rem;
+}
+
+.rules-page p {
+  margin: 0 0 0.7rem;
+}
+
+.rules-page ul,
+.rules-page ol {
+  margin: 0 0 0.9rem 1.2rem;
+  padding: 0;
+}
+
+.rules-page ul {
+  list-style-type: disc;
+}
+
+.rules-page ol {
+  list-style-type: decimal;
+}
+
+.rules-page li {
+  margin-bottom: 0.22rem;
+  padding-left: 0.15rem;
+}
+
+.rules-table {
+  width: 100%;
+  margin: 0 0 1rem;
+  border-collapse: collapse;
+  font-size: 0.98rem;
+  line-height: 1.3;
+}
+
+.rules-table th,
+.rules-table td {
+  border-bottom: 1px solid var(--hair);
+  padding: 0.34rem 0.45rem 0.34rem 0;
+  text-align: left;
+  vertical-align: top;
+}
+
+.rules-table th {
+  border-bottom-color: var(--ink);
+  font-size: 0.76rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.rules-note {
+  margin: 1rem 0;
+  border-left: 3px solid var(--rule);
+  padding-left: 0.8rem;
+  color: var(--soft);
+}
+
+.rules-procedure-list {
+  counter-reset: procedure;
+  margin-left: 0 !important;
+  list-style: none !important;
+}
+
+.rules-procedure-list > li {
+  position: relative;
+  min-height: 2rem;
+  padding-left: 2.35rem;
+}
+
+.rules-procedure-list > li + li {
+  margin-top: 0.8rem;
+}
+
+.rules-procedure-list > li::before {
+  position: absolute;
+  top: -0.05rem;
+  left: 0;
+  display: grid;
+  width: 1.65rem;
+  height: 1.65rem;
+  place-items: center;
+  border: 1px solid var(--ink);
+  border-radius: 50%;
+  content: counter(procedure);
+  counter-increment: procedure;
+  font-size: 0.72rem;
+  font-weight: 800;
+}
+
+@media (max-width: 760px) {
+  body { padding-top: 1.5rem; }
+
+  .rules-page {
+    display: block;
+    max-width: 68ch;
+  }
+
+  .rules-toc {
+    position: static;
+    margin-bottom: 1.5rem;
+    opacity: 0.54;
+  }
+
+  .rules-toc a {
+    display: inline-block;
+    margin: 0 0.7rem 0.4rem 0;
+  }
+
+  .rules-toc a + a {
+    margin-top: 0;
+  }
+}
