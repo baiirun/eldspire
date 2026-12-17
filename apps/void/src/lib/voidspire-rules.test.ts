@@ -6,7 +6,7 @@ describe("Voidspire rules", () => {
     expect(rulesHtml).toContain('id="rolling"');
     expect(rulesHtml).toContain("Stress is a step die that starts at d4");
     expect(rulesHtml).toContain("add your Stress die if it isn't already in, and reroll everything");
-    expect(rulesHtml).toContain("the table calls for a roll");
+    expect(rulesHtml).toContain("the person running the game names the risk");
     expect(rulesHtml).toContain("crossed out for good");
     for (const id of ["characters", "rolling", "paying", "wounds", "luck", "stress", "debts", "endings"]) {
       expect(rulesHtml).toContain(`href="#${id}"`);
