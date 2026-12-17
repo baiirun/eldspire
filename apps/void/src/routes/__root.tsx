@@ -46,6 +46,7 @@ function RootComponent() {
             <nav class="site-nav" aria-label="Primary navigation">
               <Link to="/rules">Rules</Link>
               <Link to="/generator">Character Generator</Link>
+              <Link to="/characters">Characters</Link>
             </nav>
           </header>
           <main class="site-main"><Outlet /></main>

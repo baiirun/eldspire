@@ -441,3 +441,100 @@ button:disabled { opacity: 0.5; cursor: default; }
 @media (max-width: 480px) {
   .texture-line > div { grid-template-columns: 1fr; gap: 0.1rem; }
 }
+
+/* Saved characters: the generator's column, with dice you can step and boxes you can mark */
+.save-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem;
+  margin: -1.4rem 0 2.2rem;
+  border-bottom: 1px solid var(--rule);
+  padding: 0 0 0.8rem;
+}
+
+.save-bar label {
+  font-size: 0.76rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+input[type="text"] {
+  border: 1px solid var(--rule);
+  border-radius: 0;
+  padding: 0.42rem 0.6rem;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+}
+
+.save-bar input { flex: 1 1 14rem; min-width: 0; }
+
+.button-link {
+  display: inline-block;
+  border: 1px solid var(--ink);
+  padding: 0.48rem 0.72rem;
+  font-size: 0.76rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-decoration: none;
+  text-transform: uppercase;
+}
+
+a.command-primary:hover, a.command-primary:focus-visible { opacity: 0.8; }
+
+.character-list { margin: 0; padding: 0; list-style: none; }
+
+.character-list li {
+  display: grid;
+  gap: 0.1rem;
+  border-bottom: 1px solid var(--hair);
+  padding: 0.7rem 0;
+}
+
+.character-list a { font-size: 1.3rem; font-weight: 700; }
+.character-list span { color: var(--muted); }
+
+.sheet-intro .eyebrow a { text-decoration: none; }
+
+input.sheet-name {
+  width: 100%;
+  border: 0;
+  border-bottom: 1px dashed transparent;
+  padding: 0;
+  font-size: clamp(2.7rem, 9vw, 4.4rem);
+  font-weight: 800;
+  line-height: 1.05;
+}
+
+input.sheet-name:hover, input.sheet-name:focus { border-bottom-color: var(--rule); outline: none; }
+
+.die-controls { display: inline-flex; align-items: center; gap: 0.5rem; }
+.die-controls strong { min-width: 2.4rem; text-align: center; }
+
+.die-controls button {
+  width: 1.7rem;
+  height: 1.7rem;
+  padding: 0;
+  font-size: 1rem;
+  line-height: 1;
+}
+
+.die-line.lost .die-name { text-decoration: line-through; color: var(--muted); }
+.die-line.lost strong { color: var(--muted); font-weight: 500; font-style: italic; }
+
+.wound-boxes { display: inline-flex; gap: 0.45rem; }
+
+.wound-box { width: 1.4rem; height: 1.4rem; padding: 0; }
+.wound-box.marked { background: var(--ink); }
+
+.sheet-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem;
+  margin-top: 2.5rem;
+  border-top: 1px solid var(--rule);
+  padding-top: 1rem;
+}

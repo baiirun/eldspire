@@ -1,4 +1,6 @@
-import { createFileRoute } from "@tanstack/solid-router";
+import { createFileRoute, useNavigate } from "@tanstack/solid-router";
+import { Section } from "@/components/section";
+import { savedCharacters, sheetFromCharacter } from "@/lib/character-sheet";
 import { For, Show, createMemo, createSignal, onMount, type JSX } from "solid-js";
 import {
   characterFields,
@@ -21,6 +23,8 @@ function CharacterGenerator() {
   const [character, setCharacter] = createSignal<GeneratedCharacter>();
   const [locked, setLocked] = createSignal<ReadonlySet<CharacterField>>(new Set());
   const [copyLabel, setCopyLabel] = createSignal("Copy Markdown");
+  const [name, setName] = createSignal("");
+  const navigate = useNavigate();
   let markdownDetails: HTMLDetailsElement | undefined;
   let markdownArea: HTMLTextAreaElement | undefined;
 
@@ -54,6 +58,14 @@ function CharacterGenerator() {
       else next.add(field);
       return next;
     });
+  }
+
+  function save(event: SubmitEvent) {
+    event.preventDefault();
+    const current = character();
+    if (!current || !name().trim()) return;
+    const sheet = savedCharacters.save(sheetFromCharacter(name(), current));
+    void navigate({ to: "/characters/$id", params: { id: sheet.id } });
   }
 
   async function copyMarkdown() {
@@ -92,6 +104,19 @@ function CharacterGenerator() {
         <button type="button" onClick={() => setLocked(new Set<CharacterField>())}>Unlock All</button>
         <button type="button" onClick={copyMarkdown} disabled={!character()}>{copyLabel()}</button>
       </div>
+
+      <form class="save-bar" onSubmit={save}>
+        <label for="character-name">Name</label>
+        <input
+          id="character-name"
+          type="text"
+          autocomplete="off"
+          placeholder="Name this character to keep them"
+          value={name()}
+          onInput={(event) => setName(event.currentTarget.value)}
+        />
+        <button type="submit" disabled={!character() || !name().trim()}>Save Character</button>
+      </form>
 
       <Show when={character()} fallback={<p>Rolling…</p>}>
         {(c) => (
@@ -156,18 +181,6 @@ function CharacterGenerator() {
         )}
       </Show>
     </div>
-  );
-}
-
-function Section(props: { title: string; controls?: JSX.Element; children: JSX.Element }) {
-  return (
-    <section class="generator-section">
-      <header>
-        <h2>{props.title}</h2>
-        {props.controls}
-      </header>
-      {props.children}
-    </section>
   );
 }
 

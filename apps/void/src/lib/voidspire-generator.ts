@@ -155,7 +155,12 @@ export function withThe(value: string): string {
 export type SummaryPart = { text: string; strong?: boolean };
 
 /** The summary as plain and bold runs, in the second person like the table entries. */
-export function summaryParts(c: GeneratedCharacter): SummaryPart[] {
+export type SummarySource = Pick<GeneratedCharacter, "background" | "haven"> & {
+  bonds: { name: string }[];
+  debts: { name: string }[];
+};
+
+export function summaryParts(c: SummarySource): SummaryPart[] {
   return [
     { text: `${sentence(c.background)} You're tied to ` },
     { text: withArticle(c.bonds[0].name), strong: true },
@@ -166,7 +171,7 @@ export function summaryParts(c: GeneratedCharacter): SummaryPart[] {
   ];
 }
 
-export function characterSummary(c: GeneratedCharacter): string {
+export function characterSummary(c: SummarySource): string {
   return summaryParts(c).map((part) => part.text).join("");
 }
 

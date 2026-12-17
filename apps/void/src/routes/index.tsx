@@ -14,6 +14,7 @@ function HomePage() {
       <nav class="home-actions" aria-label="Voidspire resources">
         <Link to="/rules">Rules</Link>
         <Link to="/generator">Character generator</Link>
+        <Link to="/characters">Saved characters</Link>
       </nav>
     </div>
   );
