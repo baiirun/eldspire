@@ -353,7 +353,6 @@ button:disabled { opacity: 0.5; cursor: default; }
 .generator-section > .texture-line:last-child { border-bottom: 0; }
 
 .rated-line strong, .inline-die { font-variant-numeric: tabular-nums; }
-.placeholder { color: var(--muted); font-size: 0.86rem; font-style: italic; }
 .wound-slots { letter-spacing: 0.1em; }
 
 .texture-line > div {

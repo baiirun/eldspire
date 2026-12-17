@@ -81,7 +81,7 @@ function CharacterGenerator() {
   return (
     <div class="generator-page">
       <header class="page-intro">
-        <p class="eyebrow">Voidspire · Playtest Draft · <a href="/rules">Rules</a></p>
+        <p class="eyebrow">Voidspire · <a href="/rules">Rules</a></p>
         <h1>Character Generator</h1>
         <p class="dek">
           Roll, keep, and rewrite the pieces until they add up to someone you'd sign onto a crew.
@@ -148,8 +148,6 @@ function CharacterGenerator() {
               <TextureLine label="Keepsake" value={c().keepsake} controls={controls("keepsake", "Keepsake")} />
               <TextureLine label="Pocket Item" value={c().pocketItem} controls={controls("pocketItem", "Pocket Item")} />
             </Section>
-
-            <p class="placeholder">Starting die sizes and counts are placeholders until they're agreed.</p>
 
             <details class="markdown-disclosure" ref={markdownDetails}>
               <summary>Markdown</summary>
