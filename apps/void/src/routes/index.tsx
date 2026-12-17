@@ -4,9 +4,8 @@ import {
   characterFields,
   characterMarkdown,
   generateCharacter,
-  phrase,
   rerollField,
-  sentence,
+  summaryParts,
   stressDie,
   type CharacterField,
   type GeneratedCharacter,
@@ -99,8 +98,7 @@ function CharacterGenerator() {
         {(c) => (
           <article class="generated-character">
             <p class="character-summary">
-              {sentence(c().background)} They're tied to <strong>{phrase(c().bonds[0].name)}</strong>, owe{" "}
-              <strong>{phrase(c().debts[0].name)}</strong>, and come home to <strong>{phrase(c().haven)}</strong>.
+              <For each={summaryParts(c())}>{(part) => (part.strong ? <strong>{part.text}</strong> : part.text)}</For>
             </p>
 
             <Section title="Character">
@@ -139,8 +137,8 @@ function CharacterGenerator() {
               <For each={c().debts}>{(debt) => <RatedLine entry={debt} />}</For>
             </Section>
 
-            <Section title="Health">
-              <div class="rated-line"><span>Health</span><strong class="wound-slots" aria-label="Three empty Health boxes">☐ ☐ ☐</strong></div>
+            <Section title="Wounds">
+              <div class="rated-line"><span>Wounds</span><strong class="wound-slots" aria-label="Three empty Wound boxes">☐ ☐ ☐</strong></div>
             </Section>
 
             <Section title="Texture">

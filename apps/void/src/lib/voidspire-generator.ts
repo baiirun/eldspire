@@ -136,8 +136,38 @@ export function sentence(value: string): string {
   return /[.!?]$/.test(value) ? value : `${value}.`;
 }
 
+const determiner = /^(your|the|a|an|nowhere|someone|anyone)\b/i;
+
+/** "Ice-hauler family …" becomes "an ice-hauler family …"; "Your old crew" stays as written. */
+export function withArticle(value: string): string {
+  const text = phrase(value);
+  if (determiner.test(text)) return text;
+  const an = /^[aeiou]/i.test(text) && !/^(uni|use|usu|eu|one)/i.test(text);
+  return `${an ? "an" : "a"} ${text}`;
+}
+
+/** "Recruiter who found you work" becomes "the recruiter who found you work". */
+export function withThe(value: string): string {
+  const text = phrase(value);
+  return determiner.test(text) ? text : `the ${text}`;
+}
+
+export type SummaryPart = { text: string; strong?: boolean };
+
+/** The summary as plain and bold runs, in the second person like the table entries. */
+export function summaryParts(c: GeneratedCharacter): SummaryPart[] {
+  return [
+    { text: `${sentence(c.background)} You're tied to ` },
+    { text: withArticle(c.bonds[0].name), strong: true },
+    { text: ", and you owe " },
+    { text: withThe(c.debts[0].name), strong: true },
+    { text: ". Home is " },
+    { text: sentence(withArticle(c.haven)), strong: true },
+  ];
+}
+
 export function characterSummary(c: GeneratedCharacter): string {
-  return `${sentence(c.background)} They're tied to ${phrase(c.bonds[0].name)}, owe ${phrase(c.debts[0].name)}, and come home to ${phrase(c.haven)}.`;
+  return summaryParts(c).map((part) => part.text).join("");
 }
 
 export function characterMarkdown(c: GeneratedCharacter): string {
@@ -179,7 +209,7 @@ ${list(c.bonds)}
 - Stress ${stressDie}
 ${list(c.debts).replace(/^- /, "- Debt: ")}
 
-## Health
+## Wounds
 
 - ☐ ☐ ☐
 

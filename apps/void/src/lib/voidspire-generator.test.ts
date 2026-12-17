@@ -51,6 +51,6 @@ describe("Voidspire character generator", () => {
     expect(markdown).toContain("## What Has You");
     expect(markdown).toContain("- Stress d4");
     expect(markdown).toContain("- Debt: ");
-    expect(markdown).toContain("## Health\n\n- ☐ ☐ ☐");
+    expect(markdown).toContain("## Wounds\n\n- ☐ ☐ ☐");
   });
 });

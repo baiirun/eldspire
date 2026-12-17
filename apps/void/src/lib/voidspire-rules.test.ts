@@ -8,7 +8,7 @@ describe("Voidspire rules", () => {
     expect(rulesHtml).toContain("add your Stress die if it isn't already in, and reroll everything");
     expect(rulesHtml).toContain("the table calls for a roll");
     expect(rulesHtml).toContain("crossed out for good");
-    for (const id of ["characters", "rolling", "paying", "health", "luck", "stress", "debts", "endings"]) {
+    for (const id of ["characters", "rolling", "paying", "wounds", "luck", "stress", "debts", "endings"]) {
       expect(rulesHtml).toContain(`href="#${id}"`);
       expect(rulesHtml).toContain(`id="${id}"`);
     }
