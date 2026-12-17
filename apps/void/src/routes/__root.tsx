@@ -10,7 +10,7 @@ export const Route = createRootRoute({
       { title: "Voidspire" },
       {
         name: "description",
-        content: "Rules for Voidspire, a game of blue-collar space horror and trade.",
+        content: "Rules and character generator for Voidspire, a game of blue-collar space horror and trade.",
       },
     ],
     links: [
@@ -25,9 +25,9 @@ export const Route = createRootRoute({
   }),
   component: RootComponent,
   notFoundComponent: () => (
-    <section class="page-intro">
+    <section class="page-column page-intro">
       <h1>Page not found</h1>
-      <p><Link to="/rules">Read the rules</Link></p>
+      <p><Link to="/">Return home</Link></p>
     </section>
   ),
 });
@@ -40,7 +40,16 @@ function RootComponent() {
         <HeadContent />
       </head>
       <body>
-        <main class="site-main"><Outlet /></main>
+        <div class="site-shell">
+          <header class="site-header">
+            <Link class="site-name" to="/">Voidspire</Link>
+            <nav class="site-nav" aria-label="Primary navigation">
+              <Link to="/rules">Rules</Link>
+              <Link to="/generator">Character Generator</Link>
+            </nav>
+          </header>
+          <main class="site-main"><Outlet /></main>
+        </div>
         <Scripts />
       </body>
     </html>

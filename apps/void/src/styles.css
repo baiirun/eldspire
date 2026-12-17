@@ -33,14 +33,36 @@ body {
   color: var(--ink);
   font-family: var(--serif);
   line-height: 1.46;
-  padding: 3rem 16px 4rem;
   -webkit-font-smoothing: antialiased;
 }
 
 a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 0.16em; }
 a:hover, a:focus-visible { opacity: 0.62; }
 
-.site-main { width: min(100%, 58rem); margin: 0 auto; }
+/* Site shell, header and homepage: same layout as osc.eldspire.com */
+.site-shell { width: min(100% - 2rem, 66rem); margin: 0 auto; padding: 2rem 0 4rem; }
+
+.site-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2rem;
+  margin-bottom: 4rem;
+}
+
+.site-name { font-weight: 700; text-decoration: none; }
+
+.site-nav { display: flex; flex-wrap: wrap; gap: 1.5rem; font-size: 0.875rem; }
+
+.site-main { min-width: 0; }
+
+.page-column { width: min(100%, 68ch); margin: 0 auto; }
+
+.home-intro { margin-top: 5rem; }
+
+.page-intro.home-intro h1 { font-size: 2rem; font-weight: 700; line-height: 1.2; margin: 0 0 1.5rem; }
+
+.home-actions { display: flex; flex-direction: column; align-items: flex-start; gap: 1rem; }
 
 .page-intro { margin-bottom: 2.25rem; }
 
@@ -233,7 +255,11 @@ a:hover, a:focus-visible { opacity: 0.62; }
 }
 
 @media (max-width: 760px) {
-  body { padding-top: 1.5rem; }
+  .site-shell { width: min(100% - 1.25rem, 66rem); padding-top: 1rem; }
+
+  .site-header { align-items: flex-start; flex-direction: column; gap: 0.75rem; margin-bottom: 3rem; }
+
+  .home-intro { margin-top: 2rem; }
 
   .rules-page {
     display: block;
