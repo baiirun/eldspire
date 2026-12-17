@@ -704,3 +704,108 @@ button.chip.fixed { border-style: dashed; }
 .roll-panel-actions button { padding: 0.9rem; font-size: 0.95rem; }
 .play-page.editing .status-row { grid-template-columns: 1fr 1fr; }
 .play-page.editing .wounds-chip { grid-column: 1 / -1; }
+
+/* Dice animations (prototype): each die is its own shape, and lands before the result shows */
+.rolled-dice { grid-template-columns: repeat(auto-fill, minmax(4.6rem, 1fr)); }
+.rolled-dice li { gap: 0.2rem; padding: 0.45rem 0.2rem 0.35rem; border-color: var(--hair); overflow: visible; }
+
+.rolling-die {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 3.5rem;
+  height: 3.5rem;
+}
+
+.rolling-die svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+
+.rolling-die polygon {
+  fill: var(--paper);
+  stroke: var(--ink);
+  stroke-width: 3;
+  stroke-linejoin: round;
+  transition: fill 0.25s, stroke-width 0.25s;
+}
+
+.die-number {
+  position: relative;
+  font-size: 1.45rem;
+  font-weight: 800;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  transition: color 0.25s;
+}
+
+.die-number.low { top: 0.45rem; font-size: 1.2rem; }
+
+.rolling-die.top polygon { fill: var(--ink); stroke-width: 4; }
+.rolling-die.top .die-number { color: var(--paper); }
+.rolling-die.top { animation: winner 0.5s ease-out; }
+.rolling-die.dim { opacity: 0.45; transition: opacity 0.3s; }
+
+@keyframes winner {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.18); }
+  100% { transform: scale(1); }
+}
+
+/* Tumble: the die spins and shakes in place while faces flicker, then snaps still */
+.anim-tumble:not(.landed):not(.still) svg { animation: tumble 0.32s linear infinite; }
+.anim-tumble:not(.landed):not(.still) { animation: shake 0.16s ease-in-out infinite; }
+.anim-tumble:not(.landed) .die-number { opacity: 0.55; }
+.anim-tumble.landed:not(.top):not(.dim) { animation: land 0.25s ease-out; }
+
+@keyframes tumble { to { transform: rotate(360deg); } }
+@keyframes shake {
+  0%, 100% { transform: translate(0, 0); }
+  25% { transform: translate(-3px, 2px); }
+  75% { transform: translate(3px, -2px); }
+}
+@keyframes land {
+  0% { transform: scale(1.15); }
+  100% { transform: scale(1); }
+}
+
+/* Reel: faces scroll past like a slot machine and stop one by one */
+.reel-window { display: block; height: 1.1em; overflow: hidden; }
+.reel-strip { display: block; transition-property: transform; transition-timing-function: cubic-bezier(0.15, 0.7, 0.2, 1); }
+.reel-strip span { display: block; height: 1.1em; text-align: center; }
+.anim-reel:not(.landed) svg { animation: hum 0.12s linear infinite; }
+@keyframes hum { 50% { transform: translateX(1px); } }
+
+/* Throw: dice fly up from the bottom of the screen, spinning, and bounce to a stop */
+.anim-throw:not(.still) { animation: throw var(--dur) cubic-bezier(0.2, 0.75, 0.3, 1) both; }
+.anim-throw:not(.landed) .die-number { opacity: 0.55; }
+
+@keyframes throw {
+  0% { transform: translate(var(--dx), 70vh) rotate(var(--rot)) scale(0.7); opacity: 0; }
+  12% { opacity: 1; }
+  70% { transform: translate(0, -10px) rotate(-8deg) scale(1.05); }
+  85% { transform: translate(0, 3px) rotate(3deg) scale(1); }
+  100% { transform: translate(0, 0) rotate(0) scale(1); }
+}
+
+.luck-roll { display: flex; align-items: center; gap: 0.6rem; margin-top: 0.7rem; }
+
+.roll-reveal { opacity: 0; transform: translateY(0.4rem); pointer-events: none; }
+.roll-reveal.shown { opacity: 1; transform: none; pointer-events: auto; transition: opacity 0.25s, transform 0.25s; }
+
+.anim-picker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem;
+  margin-top: 1rem;
+  border-top: 1px dashed var(--hair);
+  padding-top: 0.6rem;
+  color: var(--muted);
+  font-size: 0.7rem;
+}
+
+.anim-picker button { padding: 0.25rem 0.5rem; font-size: 0.65rem; }
+.anim-picker button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+
+@media (prefers-reduced-motion: reduce) {
+  .roll-reveal { transition: none; }
+  .rolling-die.top { animation: none; }
+}

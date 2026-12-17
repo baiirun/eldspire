@@ -1,5 +1,5 @@
 import { Link, createFileRoute, useNavigate } from "@tanstack/solid-router";
-import { For, Index, Show, createSignal, onMount, type JSX } from "solid-js";
+import { For, Index, Show, createSignal, onCleanup, onMount, type JSX } from "solid-js";
 import {
   canStepDown,
   canStepUp,
@@ -28,6 +28,20 @@ import {
   type RolledDie,
 } from "@/lib/rolling";
 import { summaryParts, type Die } from "@/lib/voidspire-generator";
+import {
+  RollingDie,
+  animations,
+  prefersReducedMotion,
+  settleDelay,
+  type DiceAnimation,
+} from "@/components/rolling-die";
+
+const animationKey = "voidspire:dice-animation";
+
+function savedAnimation(): DiceAnimation {
+  const saved = typeof window === "undefined" ? null : window.localStorage.getItem(animationKey);
+  return (animations as readonly string[]).includes(saved ?? "") ? (saved as DiceAnimation) : "tumble";
+}
 
 type RollState = {
   dice: RolledDie[];
@@ -389,21 +403,62 @@ function RollPanel(props: {
   const top = () => highest(props.roll.dice);
   const canPay = () => props.roll.band === "cost" && !props.roll.paid;
   const canLuck = () => !props.roll.luck && !props.roll.paid && props.luck !== "lost";
+
+  // Prototype: three roll animations to compare, remembered on this device.
+  const [animation, setAnimation] = createSignal<DiceAnimation>(savedAnimation());
+  const [take, setTake] = createSignal(0);
+  const [settled, setSettled] = createSignal(false);
+  let timer: number | undefined;
+
+  function settleAfter(ms: number) {
+    setSettled(false);
+    window.clearTimeout(timer);
+    timer = window.setTimeout(() => setSettled(true), prefersReducedMotion() ? 0 : ms + 120);
+  }
+
+  onMount(() => settleAfter(settleDelay(props.roll.dice.length - 1)));
+  onCleanup(() => window.clearTimeout(timer));
+
+  function replay(next = animation()) {
+    setAnimation(next);
+    window.localStorage.setItem(animationKey, next);
+    setTake(take() + 1);
+    settleAfter(settleDelay(props.roll.dice.length - 1));
+  }
+
+  function luck() {
+    props.onLuck();
+    settleAfter(settleDelay(0));
+  }
+
   return (
     <div class="roll-overlay" onClick={(event) => event.target === event.currentTarget && props.onClose()}>
       <section class="roll-panel" role="dialog" aria-modal="true" aria-labelledby="roll-band" aria-live="polite">
-        <ul class="rolled-dice">
-          <For each={props.roll.dice}>
-            {(d) => (
-              <li classList={{ top: d.face === top() }}>
-                <span class="rolled-face">{d.face}</span>
-                <span class="rolled-name">{trim(d.name)}</span>
-                <span class="rolled-die">{d.die}</span>
-              </li>
-            )}
-          </For>
-        </ul>
+        <For each={[take()]}>
+          {() => (
+            <ul class="rolled-dice">
+              <For each={props.roll.dice}>
+                {(d, i) => (
+                  <li>
+                    <RollingDie die={d.die} face={d.face} index={i()} animation={animation()} top={d.face === top()} settled={settled()} />
+                    <span class="rolled-name">{trim(d.name)}</span>
+                  </li>
+                )}
+              </For>
+            </ul>
+          )}
+        </For>
 
+        <Show when={props.roll.luck}>
+          {(l) => (
+            <div class="luck-roll">
+              <RollingDie die={l().die} face={l().face} index={0} animation={animation()} top={l().face >= 4} settled={settled()} />
+              <span class="rolled-name">Luck</span>
+            </div>
+          )}
+        </Show>
+
+        <div class="roll-reveal" classList={{ shown: settled() }}>
         <h2 id="roll-band" class="roll-band">{bandText[props.roll.band].title}</h2>
         <p class="roll-text">{bandText[props.roll.band].text}</p>
 
@@ -432,11 +487,22 @@ function RollPanel(props: {
 
         <div class="roll-panel-actions">
           <Show when={canLuck()}>
-            <button type="button" onClick={props.onLuck}>Luck {props.luck}</button>
+            <button type="button" onClick={luck}>Luck {props.luck}</button>
           </Show>
           <button type="button" class="command-primary" onClick={props.onClose}>
             {canPay() ? "Leave It" : "Done"}
           </button>
+        </div>
+        </div>
+
+        <div class="anim-picker">
+          <span>Animation</span>
+          <For each={animations}>
+            {(name) => (
+              <button type="button" aria-pressed={animation() === name} onClick={() => replay(name)}>{name}</button>
+            )}
+          </For>
+          <button type="button" onClick={() => replay()}>Replay</button>
         </div>
       </section>
     </div>
