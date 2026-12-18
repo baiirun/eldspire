@@ -54,3 +54,12 @@ describe("Voidspire character generator", () => {
     expect(markdown).toContain("## Wounds\n\n- ☐ ☐ ☐");
   });
 });
+
+describe("Voidspire names", async () => {
+  const { randomName } = await import("./voidspire-generator");
+  it("reads the d100 name tables and joins a given and family name", () => {
+    expect(voidspireTables.givenNames).toHaveLength(100);
+    expect(voidspireTables.familyNames).toHaveLength(100);
+    expect(randomName(() => 0)).toBe(`${voidspireTables.givenNames[0]} ${voidspireTables.familyNames[0]}`);
+  });
+});

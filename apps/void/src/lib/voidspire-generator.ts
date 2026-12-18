@@ -111,6 +111,11 @@ const rollers: { [Field in CharacterField]: (randomIndex: RandomIndex) => Genera
   pocketItem: (r) => drawOne(fieldTables.pocketItem, r),
 };
 
+/** A given name and a family name from the name tables. */
+export function randomName(randomIndex: RandomIndex = cryptoRandomIndex): string {
+  return `${drawOne("givenNames", randomIndex)} ${drawOne("familyNames", randomIndex)}`;
+}
+
 export function generateCharacter(
   randomIndex: RandomIndex = cryptoRandomIndex,
 ): GeneratedCharacter {

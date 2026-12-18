@@ -1,5 +1,6 @@
 import traitSource from "../content/voidspire-traits-and-training.md?raw";
 import backgroundSource from "../content/voidspire-bonds-and-background.md?raw";
+import nameSource from "../content/voidspire-names.md?raw";
 
 /** The twelve Actions from the rules page. */
 export const voidspireActions = [
@@ -18,6 +19,8 @@ const tableSections = {
   keepsakes: [backgroundSource, "Keepsakes", 100],
   pocketItems: [backgroundSource, "Pocket Items", 100],
   debts: [backgroundSource, "Debts", 100],
+  givenNames: [nameSource, "Given Names", 100],
+  familyNames: [nameSource, "Family Names", 100],
 } as const;
 
 export type VoidspireTableKey = keyof typeof tableSections;
