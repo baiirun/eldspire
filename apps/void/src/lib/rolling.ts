@@ -18,12 +18,14 @@ export const bands = ["fumble", "fail", "cost", "clean", "critical"] as const;
 export type Band = (typeof bands)[number];
 
 export const bandText: Record<Band, { title: string; text: string }> = {
-  fumble: { title: "Fumble", text: "Moved down from a fail." },
-  fail: { title: "Fail", text: "You fail and the named risk happens." },
-  cost: { title: "Succeed at a cost", text: "You succeed and choose: pay with one rolled die, or the named risk happens." },
-  clean: { title: "Clean", text: "You succeed cleanly." },
-  critical: { title: "Critical", text: "You succeed and add a fact." },
+  fumble: { title: "Fumble", text: "" },
+  fail: { title: "Fail", text: "The risk happens." },
+  cost: { title: "Succeed at a cost", text: "Pay with a die, or the risk happens." },
+  clean: { title: "Clean", text: "You succeed." },
+  critical: { title: "Critical", text: "You succeed. Add a fact." },
 };
+
+const trim = (name: string) => name.replace(/\.$/, "");
 
 export function refKey(ref: DieRef): string {
   return `${ref.group}:${ref.index}`;
@@ -83,9 +85,9 @@ export type PayResult = { sheet: CharacterSheet; note: string };
 export function payWith(sheet: CharacterSheet, ref: DieRef): PayResult {
   if (ref.group === "stress") {
     const before = sheet.stress;
-    if (before === "d12") return { sheet, note: "Stress would step up past d12: you break down." };
+    if (before === "d12") return { sheet, note: "You break down." };
     const after = stepUp(before, ranges.stress) as Die;
-    return { sheet: { ...sheet, stress: after }, note: `Stress steps up from ${before} to ${after}. Your nerves fray.` };
+    return { sheet: { ...sheet, stress: after }, note: `Stress is now ${after}.` };
   }
 
   const entries = sheet[ref.group];
@@ -94,19 +96,19 @@ export function payWith(sheet: CharacterSheet, ref: DieRef): PayResult {
   const replace = (die: SheetDie) => entries.map((e, i) => (i === ref.index ? { ...e, die } : e));
 
   if (ref.group === "debts") {
-    if (entry.die === "d12") return { sheet, note: `${entry.name} would step up past d12: they own you.` };
+    if (entry.die === "d12") return { sheet, note: `${trim(entry.name)} owns you.` };
     const after = stepUp(entry.die, ranges.debts);
-    return { sheet: { ...sheet, debts: replace(after) }, note: `${entry.name} steps up from ${entry.die} to ${after}. You owe more.` };
+    return { sheet: { ...sheet, debts: replace(after) }, note: `${trim(entry.name)} is now ${after}.` };
   }
 
   const after = stepDown(entry.die, ranges[ref.group]);
   let next: CharacterSheet = { ...sheet, [ref.group]: replace(after) };
   if (after !== "lost") {
-    return { sheet: next, note: `${entry.name} steps down from ${entry.die} to ${after}.` };
+    return { sheet: next, note: `${trim(entry.name)} is now ${after}.` };
   }
   if (ref.group === "actions") {
     next = { ...next, wounds: Math.min(next.wounds + 1, woundBoxes) };
-    return { sheet: next, note: `${entry.name} is lost and you take a Wound.` };
+    return { sheet: next, note: `${trim(entry.name)} is lost. Take a Wound.` };
   }
-  return { sheet: next, note: `${entry.name} is lost.` };
+  return { sheet: next, note: `${trim(entry.name)} is lost.` };
 }

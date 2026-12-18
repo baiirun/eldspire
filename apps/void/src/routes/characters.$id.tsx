@@ -1,5 +1,5 @@
 import { Link, createFileRoute, useNavigate } from "@tanstack/solid-router";
-import { For, Index, Show, createSignal, onCleanup, onMount, type JSX } from "solid-js";
+import { For, Index, Show, createSignal, onCleanup, onMount, untrack, type JSX } from "solid-js";
 import {
   canStepDown,
   canStepUp,
@@ -28,20 +28,7 @@ import {
   type RolledDie,
 } from "@/lib/rolling";
 import { summaryParts, type Die } from "@/lib/voidspire-generator";
-import {
-  RollingDie,
-  animations,
-  prefersReducedMotion,
-  settleDelay,
-  type DiceAnimation,
-} from "@/components/rolling-die";
-
-const animationKey = "voidspire:dice-animation";
-
-function savedAnimation(): DiceAnimation {
-  const saved = typeof window === "undefined" ? null : window.localStorage.getItem(animationKey);
-  return (animations as readonly string[]).includes(saved ?? "") ? (saved as DiceAnimation) : "tumble";
-}
+import { ThrownDie, prefersReducedMotion, settleDelay } from "@/components/rolling-die";
 
 type RollState = {
   dice: RolledDie[];
@@ -400,109 +387,103 @@ function RollPanel(props: {
   onPay: (ref: DieRef) => void;
   onClose: () => void;
 }) {
+  const still = prefersReducedMotion();
   const top = () => highest(props.roll.dice);
-  const canPay = () => props.roll.band === "cost" && !props.roll.paid;
-  const canLuck = () => !props.roll.luck && !props.roll.paid && props.luck !== "lost";
 
-  // Prototype: three roll animations to compare, remembered on this device.
-  const [animation, setAnimation] = createSignal<DiceAnimation>(savedAnimation());
-  const [take, setTake] = createSignal(0);
-  const [settled, setSettled] = createSignal(false);
-  let timer: number | undefined;
+  // The panel shows the band only once the dice have landed, so a Luck roll
+  // changes it in place when the Luck die lands rather than all at once.
+  const [settled, setSettled] = createSignal(still);
+  const [band, setBand] = createSignal(props.roll.band);
+  const [luckLanded, setLuckLanded] = createSignal(true);
+  const timers: number[] = [];
+  const later = (ms: number, fn: () => void) => timers.push(window.setTimeout(fn, still ? 0 : ms + 120));
 
-  function settleAfter(ms: number) {
-    setSettled(false);
-    window.clearTimeout(timer);
-    timer = window.setTimeout(() => setSettled(true), prefersReducedMotion() ? 0 : ms + 120);
-  }
+  onMount(() => later(settleDelay(props.roll.dice.length - 1), () => setSettled(true)));
+  onCleanup(() => timers.forEach((t) => window.clearTimeout(t)));
 
-  onMount(() => settleAfter(settleDelay(props.roll.dice.length - 1)));
-  onCleanup(() => window.clearTimeout(timer));
-
-  function replay(next = animation()) {
-    setAnimation(next);
-    window.localStorage.setItem(animationKey, next);
-    setTake(take() + 1);
-    settleAfter(settleDelay(props.roll.dice.length - 1));
-  }
+  const payOpen = () => band() === "cost" && !props.roll.paid;
+  const canPay = () => payOpen() && luckLanded();
+  const luckUsed = () => !!props.roll.luck;
+  const canLuck = () => !luckUsed() && !props.roll.paid && props.luck !== "lost";
 
   function luck() {
+    setLuckLanded(false);
     props.onLuck();
-    settleAfter(settleDelay(0));
+    later(settleDelay(0), () => {
+      setBand(props.roll.band);
+      setLuckLanded(true);
+    });
   }
 
   return (
     <div class="roll-overlay" onClick={(event) => event.target === event.currentTarget && props.onClose()}>
       <section class="roll-panel" role="dialog" aria-modal="true" aria-labelledby="roll-band" aria-live="polite">
-        <For each={[take()]}>
-          {() => (
-            <ul class="rolled-dice">
-              <For each={props.roll.dice}>
-                {(d, i) => (
-                  <li>
-                    <RollingDie die={d.die} face={d.face} index={i()} animation={animation()} top={d.face === top()} settled={settled()} />
-                    <span class="rolled-name">{trim(d.name)}</span>
-                  </li>
-                )}
-              </For>
-            </ul>
-          )}
-        </For>
-
-        <Show when={props.roll.luck}>
-          {(l) => (
-            <div class="luck-roll">
-              <RollingDie die={l().die} face={l().face} index={0} animation={animation()} top={l().face >= 4} settled={settled()} />
-              <span class="rolled-name">Luck</span>
-            </div>
-          )}
-        </Show>
-
-        <div class="roll-reveal" classList={{ shown: settled() }}>
-        <h2 id="roll-band" class="roll-band">{bandText[props.roll.band].title}</h2>
-        <p class="roll-text">{bandText[props.roll.band].text}</p>
-
-        <Show when={props.roll.luck}>
-          {(l) => (
-            <p class="roll-note">
-              Luck {l().die} rolled {l().face}: {l().face >= 4 ? "up" : "down"} one band.{" "}
-              {l().after === "lost" ? "You're out of luck." : `Luck steps down to ${l().after}.`}
-            </p>
-          )}
-        </Show>
-        <Show when={props.roll.paid}>{(p) => <p class="roll-note">{p().note}</p>}</Show>
-
-        <Show when={canPay()}>
-          <p class="roll-label">Pay with</p>
-          <div class="pay-options">
-            <For each={props.roll.dice}>
-              {(d) => (
-                <button type="button" onClick={() => props.onPay(d)}>
-                  {trim(d.name)} <strong>{d.die}</strong>
-                </button>
-              )}
-            </For>
-          </div>
-        </Show>
-
-        <div class="roll-panel-actions">
-          <Show when={canLuck()}>
-            <button type="button" onClick={luck}>Luck {props.luck}</button>
-          </Show>
-          <button type="button" class="command-primary" onClick={props.onClose}>
-            {canPay() ? "Leave It" : "Done"}
-          </button>
-        </div>
-        </div>
-
-        <div class="anim-picker">
-          <span>Animation</span>
-          <For each={animations}>
-            {(name) => (
-              <button type="button" aria-pressed={animation() === name} onClick={() => replay(name)}>{name}</button>
+        <ul class="rolled-dice">
+          <For each={props.roll.dice}>
+            {(d, i) => (
+              <li>
+                <ThrownDie die={d.die} face={d.face} index={i()} top={d.face === top()} settled={settled()} />
+                <span class="rolled-name">{trim(d.name)}</span>
+              </li>
             )}
           </For>
-          <button type="button" onClick={() => replay()}>Replay</button>
+        </ul>
+
+        <div class="roll-reveal" classList={{ shown: settled() }}>
+          <div class="band-row">
+            <For each={[band()]}>
+              {(b) => (
+                // Only a band that replaced another one slides in.
+                <div class="band-words" classList={{ changed: untrack(luckUsed) }}>
+                  <h2 id="roll-band" class="roll-band">{bandText[b].title}</h2>
+                  <Show when={bandText[b].text}>{(text) => <p class="roll-text">{text()}</p>}</Show>
+                </div>
+              )}
+            </For>
+            <Show when={props.roll.luck}>
+              {(l) => (
+                <span class="luck-roll">
+                  <ThrownDie die={l().die} face={l().face} index={0} top={l().face >= 4} settled={luckLanded()} />
+                  <span class="rolled-name">Luck</span>
+                </span>
+              )}
+            </Show>
+          </div>
+
+          <Show when={props.roll.luck && luckLanded() ? props.roll.luck : undefined}>
+            {(l) => (
+              <p class="roll-note band-note">
+                Luck {l().face >= 4 ? "up" : "down"} a band. {l().after === "lost" ? "Out of luck." : `Luck is now ${l().after}.`}
+              </p>
+            )}
+          </Show>
+          <Show when={props.roll.paid}>{(p) => <p class="roll-note band-note">{p().note}</p>}</Show>
+
+          <div class="collapsible" classList={{ closed: !payOpen() }}>
+            <div>
+              <p class="roll-label">Pay with</p>
+              <div class="pay-options">
+                <For each={props.roll.dice}>
+                  {(d) => (
+                    <button type="button" disabled={!canPay()} onClick={() => props.onPay(d)}>
+                      {trim(d.name)} <strong>{d.die}</strong>
+                    </button>
+                  )}
+                </For>
+              </div>
+            </div>
+          </div>
+
+          <div class="roll-panel-actions">
+            <Show when={props.luck !== "lost" || luckUsed()}>
+              <button type="button" disabled={!canLuck()} onClick={luck}>
+                {luckUsed() ? "Luck used" : `Luck ${props.luck}`}
+              </button>
+            </Show>
+            <button type="button" class="command-primary" disabled={!luckLanded()} onClick={props.onClose}>
+              {payOpen() ? "Leave It" : "Done"}
+            </button>
+          </div>
         </div>
       </section>
     </div>

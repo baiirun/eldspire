@@ -705,7 +705,7 @@ button.chip.fixed { border-style: dashed; }
 .play-page.editing .status-row { grid-template-columns: 1fr 1fr; }
 .play-page.editing .wounds-chip { grid-column: 1 / -1; }
 
-/* Dice animations (prototype): each die is its own shape, and lands before the result shows */
+/* Thrown dice: each die is its own shape, and they land before the result shows */
 .rolled-dice { grid-template-columns: repeat(auto-fill, minmax(4.6rem, 1fr)); }
 .rolled-dice li { gap: 0.2rem; padding: 0.45rem 0.2rem 0.35rem; border-color: var(--hair); overflow: visible; }
 
@@ -749,33 +749,9 @@ button.chip.fixed { border-style: dashed; }
   100% { transform: scale(1); }
 }
 
-/* Tumble: the die spins and shakes in place while faces flicker, then snaps still */
-.anim-tumble:not(.landed):not(.still) svg { animation: tumble 0.32s linear infinite; }
-.anim-tumble:not(.landed):not(.still) { animation: shake 0.16s ease-in-out infinite; }
-.anim-tumble:not(.landed) .die-number { opacity: 0.55; }
-.anim-tumble.landed:not(.top):not(.dim) { animation: land 0.25s ease-out; }
-
-@keyframes tumble { to { transform: rotate(360deg); } }
-@keyframes shake {
-  0%, 100% { transform: translate(0, 0); }
-  25% { transform: translate(-3px, 2px); }
-  75% { transform: translate(3px, -2px); }
-}
-@keyframes land {
-  0% { transform: scale(1.15); }
-  100% { transform: scale(1); }
-}
-
-/* Reel: faces scroll past like a slot machine and stop one by one */
-.reel-window { display: block; height: 1.1em; overflow: hidden; }
-.reel-strip { display: block; transition-property: transform; transition-timing-function: cubic-bezier(0.15, 0.7, 0.2, 1); }
-.reel-strip span { display: block; height: 1.1em; text-align: center; }
-.anim-reel:not(.landed) svg { animation: hum 0.12s linear infinite; }
-@keyframes hum { 50% { transform: translateX(1px); } }
-
 /* Throw: dice fly up from the bottom of the screen, spinning, and bounce to a stop */
-.anim-throw:not(.still) { animation: throw var(--dur) cubic-bezier(0.2, 0.75, 0.3, 1) both; }
-.anim-throw:not(.landed) .die-number { opacity: 0.55; }
+.rolling-die:not(.still) { animation: throw var(--dur) cubic-bezier(0.2, 0.75, 0.3, 1) both; }
+.rolling-die:not(.landed) .die-number { opacity: 0.55; }
 
 @keyframes throw {
   0% { transform: translate(var(--dx), 70vh) rotate(var(--rot)) scale(0.7); opacity: 0; }
@@ -785,27 +761,32 @@ button.chip.fixed { border-style: dashed; }
   100% { transform: translate(0, 0) rotate(0) scale(1); }
 }
 
-.luck-roll { display: flex; align-items: center; gap: 0.6rem; margin-top: 0.7rem; }
 
 .roll-reveal { opacity: 0; transform: translateY(0.4rem); pointer-events: none; }
 .roll-reveal.shown { opacity: 1; transform: none; pointer-events: auto; transition: opacity 0.25s, transform 0.25s; }
 
-.anim-picker {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.3rem;
-  margin-top: 1rem;
-  border-top: 1px dashed var(--hair);
-  padding-top: 0.6rem;
-  color: var(--muted);
-  font-size: 0.7rem;
-}
-
-.anim-picker button { padding: 0.25rem 0.5rem; font-size: 0.65rem; }
-.anim-picker button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
-
 @media (prefers-reduced-motion: reduce) {
   .roll-reveal { transition: none; }
   .rolling-die.top { animation: none; }
+}
+
+/* Luck lands beside the band, and the band changes in place */
+.band-row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 4.6rem; margin-top: 0.6rem; }
+.band-words { min-width: 0; }
+.band-row .roll-band { margin-top: 0; }
+.band-words.changed { animation: band-in 0.35s ease-out; }
+.band-note { animation: band-in 0.35s ease-out; }
+.luck-roll { display: grid; flex: none; justify-items: center; gap: 0.15rem; margin: 0; }
+
+@keyframes band-in {
+  from { opacity: 0; transform: translateY(0.5rem); }
+}
+
+.collapsible { display: grid; grid-template-rows: 1fr; transition: grid-template-rows 0.3s ease, opacity 0.3s ease; }
+.collapsible > div { overflow: hidden; }
+.collapsible.closed { grid-template-rows: 0fr; opacity: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  .band-words.changed, .band-note { animation: none; }
+  .collapsible { transition: none; }
 }
