@@ -5,7 +5,7 @@ describe("Voidspire rules", () => {
   it("keeps the agreed playtest rules on the player page", () => {
     expect(rulesHtml).toContain('id="rolling"');
     expect(rulesHtml).toContain("Stress is a step die that starts at d4");
-    expect(rulesHtml).not.toMatch(/push/i);
+    expect(rulesHtml).toContain("Push Your Luck");
     expect(rulesHtml).toContain("the person running the game names the risk");
     expect(rulesHtml).toContain("crossed out for good");
     for (const id of ["characters", "rolling", "paying", "wounds", "luck", "burn", "stress", "debts"]) {
