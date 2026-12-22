@@ -79,14 +79,14 @@
               <h2>Resolve Action</h2>
               <ol class="rules-procedure-list">
                 <li><strong>Name the risk.</strong> Before you roll, the person running the game names the risk: one concrete thing that changes the scene. It can happen even while you succeed. "It grabs you", "the hull breaches", and "it gets in your head" (your Stress steps up) all work.</li>
-                <li><strong>Build your roll.</strong> Roll your Action plus anything that fits: Traits, Training, Bonds, gear, Debts, and your Stress die.</li>
+                <li><strong>Build your roll.</strong> Start with your Action. Add dice for Traits, Training, Bonds, gear, and Debts only if you rely on them to carry out your plan. If you use a plasma cutter to open a jammed hatch, add its die. If all you do is carry a spare flashlight, leave its die out.</li>
                 <li><strong>Keep the highest die</strong> and read the result below.</li>
               </ol>
               <table class="rules-table">
                 <thead><tr><th>Highest die</th><th>Result</th></tr></thead>
                 <tbody>
                   <tr><td>7+</td><td><strong>Clean.</strong> You succeed cleanly.</td></tr>
-                  <tr><td>4–6</td><td><strong>Succeed at a cost.</strong> You succeed and choose: either <a href="#paying">pay</a> with one rolled die, or the named risk happens.</td></tr>
+                  <tr><td>4–6</td><td><strong>Succeed at a cost.</strong> You succeed and choose to <a href="#paying">pay</a> with one rolled die, pay with Stress, or let the named risk happen.</td></tr>
                   <tr><td>1–3</td><td><strong>Fail.</strong> You fail and the named risk happens.</td></tr>
                 </tbody>
               </table>
@@ -95,7 +95,7 @@
 
             <section class="rules-section" id="paying">
               <h2>Paying</h2>
-              <p>When you pay with a die, it steps down one size. Debts and Stress are the exception: they step <strong>up</strong> instead.</p>
+              <p>On a mixed success, pay with one die you rolled or with Stress to avert the named risk. When you pay with a die, it steps down one size. Debts and Stress step <strong>up</strong> instead.</p>
               <p>The table below shows what happens when a die steps down.</p>
               <table class="rules-table">
                 <thead><tr><th>Die</th><th>When it steps down</th><th>When you pay with it at d6</th></tr></thead>
@@ -110,7 +110,7 @@
               <table class="rules-table">
                 <thead><tr><th>Die</th><th>When it steps up</th><th>When it steps up past d12</th></tr></thead>
                 <tbody>
-                  <tr><td><strong>Stress</strong></td><td>Your nerves fray.</td><td>You break down.</td></tr>
+                  <tr><td><strong>Stress</strong></td><td>Your nerves fray.</td><td>You break down, take Trauma, and reset Stress to d4.</td></tr>
                   <tr><td><strong>Debt</strong></td><td>You owe more.</td><td>They own you.</td></tr>
                 </tbody>
               </table>
@@ -122,10 +122,10 @@
               <p>When a Wound is the named risk:</p>
               <ul>
                 <li><strong>On 1–3,</strong> you take the Wound.</li>
-                <li><strong>On 4–6,</strong> you choose: pay with a rolled die, or take the Wound.</li>
+                <li><strong>On 4–6,</strong> pay with a rolled die, pay with Stress, or take the Wound.</li>
               </ul>
               <p>When an Action steps down from a d6, the Action is lost and you take a Wound.</p>
-              <p>Any die in the roll can pay for a Wound, gear included. Armor or a vac suit fits a roll when you're about to be hit.</p>
+              <p>Any die in the roll can pay for a Wound, gear included. You can also pay with Stress. Armor or a vac suit fits a roll when you're about to be hit.</p>
               <h3>Death</h3>
               <p>When all three boxes are marked, roll a d10 on the Death table. Read a 10 as 0.</p>
               <table class="rules-table">
@@ -143,7 +143,7 @@
 
             <section class="rules-section" id="luck">
               <h2>Luck</h2>
-              <p>Luck can be used to modify the result of a roll. After any roll, you can roll your Luck die:</p>
+              <p>After an action roll, you can roll your Luck die to modify its result before you resolve payment or the named risk.</p>
               <ul>
                 <li><strong>On 4 or more,</strong> your result moves one band up.</li>
                 <li><strong>On 1–3,</strong> your result moves one band down.</li>
@@ -186,26 +186,30 @@
 
             <section class="rules-section" id="stress">
               <h2>Stress and Panic</h2>
-              <p>Stress is a step die that starts at d4. You can add it to any roll.</p>
-              <h3>Stress Steps Up When</h3>
-              <ul>
-                <li>you pay with it,</li>
-                <li>it's named as the risk and the risk happens, or</li>
-                <li>the person running the game hands you Stress for something horrible.</li>
-              </ul>
-              <h3>Stress Steps Down With</h3>
+              <p>Stress is a step die that starts at d4. For a one-shot, you can start at d8 to bring panic and breakdown closer.</p>
+              <h3>Paying and Consequences</h3>
+              <p>On a mixed success, you can pay with Stress to avert the named risk. Step Stress up once.</p>
+              <p>Stress can also be the named risk of an action. When that risk happens, step Stress up once. Resolve each direct increase immediately. Roll a Stress check when a distinct horror or escalation confronts you.</p>
+              <h3>Stress Check</h3>
+              <p>When a distinct horror or escalation confronts you, the person running the game can call for a Stress check. Roll your Stress die alone and read its face.</p>
+              <table class="rules-table">
+                <thead><tr><th>Stress die result</th><th>What happens</th></tr></thead>
+                <tbody>
+                  <tr><td>1–3</td><td>You hold steady. Your Stress stays at its current size.</td></tr>
+                  <tr><td>4–6</td><td>You hold together, but your Stress steps up once.</td></tr>
+                  <tr><td>7+</td><td>Your Stress steps up once and you panic. Choose to freeze, flee, or lash out. The person running the game describes one concrete consequence of your response.</td></tr>
+                </tbody>
+              </table>
+              <h3>Breakdown and Trauma</h3>
+              <p>If your Stress would step up past d12, you break down. Finish resolving the triggering action, then you are out of the immediate crisis. Take a lasting Trauma and reset Stress to d4. A breakdown replaces any panic from the same event.</p>
+              <p>Write your Trauma as a specific lasting change from what happened, such as "Won't work comms alone" or "Checks every seal twice". Describe how it changes your behavior and choices.</p>
+              <h3>Recovery</h3>
+              <p>Step Stress down with:</p>
               <ul>
                 <li>rest,</li>
                 <li>a Bond scene, or</li>
                 <li>a vice, which costs money or a Debt.</li>
               </ul>
-
-
-              <h3>Panic Check</h3>
-              <p>When something terrible happens, the person running the game calls for a panic check, separate from any other roll. Roll only your Stress die. On 7 or more, you panic: <strong>freeze</strong>, <strong>flee</strong>, or <strong>lash out</strong>. You pick which, and they describe what it costs.</p>
-
-              <h3>Breakdown</h3>
-              <p>If your Stress would step up past d12, you break down.</p>
             </section>
 
             <section class="rules-section" id="debts">
